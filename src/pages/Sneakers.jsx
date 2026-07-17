@@ -1,9 +1,23 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ProductCard from "../components/home/ProductCard";
-import { products } from "../data/products";
+import { getProductsByCategory } from "../api/productsApi";
 
 const Sneakers = () => {
-  const sneakers = products.filter((p) => p.category === "sneakers");
+  const [sneakers, setSneakers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    getProductsByCategory("shoes")
+      .then((data) => {
+        setSneakers(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <main className="layout-container py-10">
@@ -18,11 +32,25 @@ const Sneakers = () => {
         <p className="text-gray-500 mt-2">{sneakers.length} ta mahsulot topildi</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-10">
-        {sneakers.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {loading && (
+        <div className="flex justify-center items-center py-20">
+          <div className="w-10 h-10 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+
+      {error && !loading && (
+        <div className="text-center py-16 text-red-400">
+          <p className="text-sm">⚠️ {error}</p>
+        </div>
+      )}
+
+      {!loading && !error && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-8 lg:gap-10">
+          {sneakers.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </main>
   );
 };

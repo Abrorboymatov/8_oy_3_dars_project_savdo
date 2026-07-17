@@ -1,9 +1,11 @@
 import React from "react";
 import { Button } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const HeroBanner = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <section className="relative w-full h-[420px] md:h-[500px] overflow-hidden">
@@ -25,18 +27,18 @@ const HeroBanner = () => {
           <div className="max-w-lg">
             {/* Badge */}
             <div className="inline-flex items-center gap-2 bg-red-500/90 text-white text-xs font-bold px-3 py-1.5 rounded-full mb-4 animate-pulse">
-              🔥 LIMITED TIME OFFER
+              {t("limitedOffer")}
             </div>
 
             <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-2">
-              Super Flash Sale
+              {t("superFlashSale")}
             </h1>
             <h2 className="text-yellow-400 text-5xl md:text-6xl lg:text-7xl font-extrabold mb-6">
-              50% Off
+              {t("discountOff")}
             </h2>
 
             <p className="text-gray-200 text-base md:text-lg mb-8 max-w-sm">
-              Eng zo'r brendlardan eng yaxshi narxlarda. Faqat bugun!
+              {t("heroDesc")}
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -60,7 +62,7 @@ const HeroBanner = () => {
                   transition: "all 0.2s",
                 }}
               >
-                Hozir Xarid Qilish
+                {t("shopNow")}
               </Button>
 
               <Button
@@ -84,7 +86,7 @@ const HeroBanner = () => {
                   transition: "all 0.2s",
                 }}
               >
-                Ko'proq Ko'rish
+                {t("seeMore")}
               </Button>
             </div>
           </div>

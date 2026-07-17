@@ -1,17 +1,19 @@
 import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { Menu, Close } from "@mui/icons-material";
+import { useTranslation } from "../../hooks/useTranslation";
 
 const navLinks = [
-  { label: "HOME", path: "/" },
-  { label: "BAGS", path: "/bags" },
-  { label: "SNEAKERS", path: "/sneakers" },
-  { label: "BELT", path: "/belt" },
-  { label: "CONTACT", path: "/contact" },
+  { key: "home", path: "/" },
+  { key: "bags", path: "/bags" },
+  { key: "sneakers", path: "/sneakers" },
+  { key: "belt", path: "/belt" },
+  { key: "contact", path: "/contact" },
 ];
 
 const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
@@ -42,7 +44,7 @@ const Navbar = () => {
                   }`
                 }
               >
-                {link.label}
+                {t(link.key)}
               </NavLink>
             ))}
           </div>
@@ -72,7 +74,7 @@ const Navbar = () => {
                 }`
               }
             >
-              {link.label}
+              {t(link.key)}
             </NavLink>
           ))}
         </div>

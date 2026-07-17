@@ -18,7 +18,7 @@ const CartDrawer = () => {
         sx: { width: { xs: "100%", sm: 380 } },
       }}
     >
-      <div className="flex flex-col h-full">
+      <div className="flex flex-col h-full mx-4 mt-2">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-5 border-b bg-white">
           <h2 className="text-lg font-bold text-gray-800">
@@ -30,7 +30,7 @@ const CartDrawer = () => {
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <div className="flex-1 overflow-y-auto px-[24px] py-[20px] space-y-4">
           {items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center text-gray-400 gap-4">
               <svg className="w-20 h-20 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -50,7 +50,7 @@ const CartDrawer = () => {
                   <h4 className="text-sm font-semibold text-gray-800 truncate">{item.name}</h4>
                   <p className="text-cyan-600 font-bold text-sm mt-1">${item.price}</p>
                   
-                  <div className="flex items-center justify-between mt-2">
+                  <div className="flex items-center justify-between mt-4">
                     <div className="flex items-center gap-2 bg-white rounded-lg border border-gray-200 px-2 py-1">
                       <button
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}

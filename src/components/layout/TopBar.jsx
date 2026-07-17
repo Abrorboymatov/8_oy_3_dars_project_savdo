@@ -1,11 +1,14 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
 import useCartStore from "../../store/useCartStore";
 import useUIStore from "../../store/useUIStore";
+import { useTranslation } from "../../hooks/useTranslation";
 import { Language, KeyboardArrowDown } from "@mui/icons-material";
 
 const TopBar = () => {
-  const { getTotalItems, getTotalPrice, toggleCart } = useCartStore();
-  const { language, currency } = useUIStore();
+  const { getTotalItems, getTotalPrice } = useCartStore();
+  const { language, currency, setLanguage } = useUIStore();
+  const { t } = useTranslation();
 
   const totalItems = getTotalItems();
   const totalPrice = getTotalPrice();
@@ -16,11 +19,25 @@ const TopBar = () => {
         <div className="flex items-center justify-between h-10 text-sm text-gray-600">
           {/* Left: Language & Currency */}
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-1 hover:text-blue-600 transition-colors">
-              <Language sx={{ fontSize: 16 }} />
-              <span className="font-medium">{language}</span>
-              <KeyboardArrowDown sx={{ fontSize: 14 }} />
-            </button>
+            <div className="relative group">
+              <button className="flex items-center gap-1 hover:text-blue-600 transition-colors font-medium">
+                <Language sx={{ fontSize: 16 }} />
+                <span>{language}</span>
+                <KeyboardArrowDown sx={{ fontSize: 14 }} />
+              </button>
+              <div className="absolute top-full left-0 mt-1 hidden group-hover:block bg-white border border-gray-100 rounded-lg shadow-lg py-1 z-50 min-w-[70px]">
+                {["UZ", "RU", "EN"].map((lang) => (
+                  <button
+                    key={lang}
+                    onClick={() => setLanguage(lang)}
+                    className={`w-full text-center px-3 py-1.5 hover:bg-gray-50 text-xs font-semibold block transition-colors ${language === lang ? "text-cyan-500 bg-cyan-50/50" : "text-gray-700"
+                      }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="w-px h-4 bg-gray-300" />
             <button className="flex items-center gap-1 hover:text-blue-600 transition-colors">
               <span className="font-medium">{currency}</span>
@@ -30,7 +47,7 @@ const TopBar = () => {
 
           {/* Right: Profile, Items, Price, Search */}
           <div className="flex items-center gap-6">
-            <button className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
+            <NavLink to="/admin" className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
               <svg
                 className="w-4 h-4"
                 fill="none"
@@ -44,11 +61,18 @@ const TopBar = () => {
                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
                 />
               </svg>
-              <span>My profile</span>
-            </button>
+              <span>{t("myProfile")}</span>
+            </NavLink>
 
-            <button
-              onClick={toggleCart}
+            <NavLink to="/favorites" className="flex items-center gap-1.5 hover:text-blue-600 transition-colors">
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+              <span>{t("favorites")}</span>
+            </NavLink>
+
+            <NavLink
+              to="/cart"
               className="flex items-center gap-1.5 hover:text-blue-600 transition-colors cursor-pointer"
             >
               <div className="relative">
@@ -71,8 +95,8 @@ const TopBar = () => {
                   </span>
                 )}
               </div>
-              <span>{totalItems} Items</span>
-            </button>
+              <span>{totalItems} {t("items")}</span>
+            </NavLink>
 
             <span className="font-semibold text-gray-800">
               ${totalPrice.toFixed(2)}

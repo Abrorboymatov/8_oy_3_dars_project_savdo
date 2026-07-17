@@ -1,10 +1,34 @@
 import { create } from "zustand";
-import { products, categories } from "../data/products";
+import { getProducts, getCategories } from "../api/productsApi";
 
 const useProductStore = create((set, get) => ({
-  products: products,
+  products: [],
+  categories: ["All"],
   activeCategory: "All",
   searchQuery: "",
+  loading: false,
+  error: null,
+
+  // API dan mahsulotlarni yuklash
+  fetchProducts: async () => {
+    set({ loading: true, error: null });
+    try {
+      const data = await getProducts();
+      set({ products: data, loading: false });
+    } catch (err) {
+      set({ error: err.message, loading: false });
+    }
+  },
+
+  // API dan kategoriyalarni yuklash
+  fetchCategories: async () => {
+    try {
+      const cats = await getCategories();
+      set({ categories: cats });
+    } catch (err) {
+      console.error("Kategoriyalarni yuklashda xatolik:", err);
+    }
+  },
 
   setCategory: (category) => {
     set({ activeCategory: category });
@@ -14,6 +38,7 @@ const useProductStore = create((set, get) => ({
     set({ searchQuery: query });
   },
 
+  // Filterlangan mahsulotlar
   getFilteredProducts: () => {
     const { products, activeCategory, searchQuery } = get();
     let filtered = products;
@@ -33,7 +58,23 @@ const useProductStore = create((set, get) => ({
     return filtered;
   },
 
-  categories: categories,
+  toggleFavorite: async (product) => {
+    try {
+      const updatedProduct = { ...product, isFavorite: !product.isFavorite };
+      // Optimistic update
+      set((state) => ({
+        products: state.products.map(p => p.id === product.id ? updatedProduct : p)
+      }));
+      const { updateProduct } = await import("../api/productsApi");
+      await updateProduct(product.id, updatedProduct);
+    } catch (err) {
+      console.error("Xatolik:", err);
+      // Revert on error
+      set((state) => ({
+        products: state.products.map(p => p.id === product.id ? product : p)
+      }));
+    }
+  }
 }));
 
 export default useProductStore;

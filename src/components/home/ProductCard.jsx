@@ -1,34 +1,53 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Rating } from "@mui/material";
-import { ShoppingCart, FavoriteBorder, Bookmark } from "@mui/icons-material";
+import { ShoppingCart, FavoriteBorder, Favorite, Bookmark } from "@mui/icons-material";
 import useCartStore from "../../store/useCartStore";
+import useProductStore from "../../store/useProductStore";
 
 const ProductCard = ({ product }) => {
+  const navigate = useNavigate();
   const addToCart = useCartStore((state) => state.addToCart);
+  const toggleFavorite = useProductStore((state) => state.toggleFavorite);
+
+  // MockAPI dagi badge mantiq: isNew bo'lsa "NEW", aks holda yo'q
+  const badge = product.badge || (product.isNew ? "NEW" : null);
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer hover:-translate-y-2 relative border border-gray-100">
+    <div 
+      onClick={() => navigate(`/product/${product.id}`)}
+      className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group cursor-pointer hover:-translate-y-2 relative border border-gray-100"
+    >
       {/* Badge */}
-      {product.badge && (
+      {badge && (
         <div
           className={`absolute top-3 left-3 z-10 text-white text-xs font-bold px-2 py-1 rounded-md ${
-            product.badge === "HOT"
+            badge === "HOT"
               ? "bg-red-500"
-              : product.badge === "NEW"
+              : badge === "NEW"
               ? "bg-green-500"
-              : product.badge === "SALE"
+              : badge === "SALE"
               ? "bg-purple-500"
               : "bg-orange-500"
           }`}
         >
-          {product.badge}
+          {badge}
         </div>
       )}
 
       {/* Wishlist & Bookmark buttons - show on hover */}
       <div className="absolute top-3 right-3 z-10 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-        <button className="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 hover:text-red-500 transition-colors text-gray-400">
-          <FavoriteBorder sx={{ fontSize: 16 }} />
+        <button 
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleFavorite(product);
+          }}
+          className={`w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-red-50 transition-colors ${product.isFavorite ? "text-red-500" : "text-gray-400"}`}
+        >
+          {product.isFavorite
+            ? <Favorite sx={{ fontSize: 16 }} />
+            : <FavoriteBorder sx={{ fontSize: 16 }} />
+          }
         </button>
         <button className="w-8 h-8 bg-white rounded-full shadow-md flex items-center justify-center hover:bg-blue-50 hover:text-blue-500 transition-colors text-gray-400">
           <Bookmark sx={{ fontSize: 16 }} />
@@ -53,15 +72,18 @@ const ProductCard = ({ product }) => {
         {/* Rating */}
         <div className="flex items-center gap-1.5 mb-3">
           <Rating
-            value={product.rating}
+            value={Number(product.rating)}
             readOnly
             size="small"
+            precision={0.5}
             sx={{
               "& .MuiRating-iconFilled": { color: "#f59e0b" },
               "& .MuiRating-iconEmpty": { color: "#d1d5db" },
             }}
           />
-          <span className="text-xs text-gray-400">({product.rating})</span>
+          <span className="text-xs text-gray-400">
+            ({product.reviewCount ?? product.rating})
+          </span>
         </div>
 
         {/* Price Row */}
@@ -79,7 +101,10 @@ const ProductCard = ({ product }) => {
           </div>
 
           <button
-            onClick={() => addToCart(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              addToCart(product);
+            }}
             className="w-9 h-9 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center text-white shadow-md hover:shadow-cyan-200 hover:scale-110 transition-all duration-200 active:scale-95"
           >
             <ShoppingCart sx={{ fontSize: 17 }} />

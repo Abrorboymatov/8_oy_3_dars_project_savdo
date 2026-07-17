@@ -1,8 +1,10 @@
 import React, { useState } from "react";
 import { TextField, Button, Snackbar, Alert } from "@mui/material";
 import { LocationOn, Phone, Email, AccessTime } from "@mui/icons-material";
+import { useTranslation } from "../hooks/useTranslation";
 
 const Contact = () => {
+  const { t } = useTranslation();
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
 
@@ -21,23 +23,23 @@ const Contact = () => {
   const contactInfo = [
     {
       icon: <LocationOn className="text-cyan-500" />,
-      title: "Manzil",
-      value: "Toshkent shahar, Yunusobod tumani, 7-mavze",
+      title: t("address"),
+      value: t("addressVal"),
     },
     {
       icon: <Phone className="text-cyan-500" />,
-      title: "Telefon",
-      value: "+998 90 123 45 67",
+      title: t("phone"),
+      value: "+998 50 002 03 64",
     },
     {
       icon: <Email className="text-cyan-500" />,
-      title: "Email",
-      value: "info@ecomm.uz",
+      title: t("email"),
+      value: "abrorboymatov2005@gmail.com",
     },
     {
       icon: <AccessTime className="text-cyan-500" />,
-      title: "Ish vaqti",
-      value: "Dushanba – Shanba: 9:00 – 18:00",
+      title: t("workingHours"),
+      value: t("workingHoursVal"),
     },
   ];
 
@@ -46,10 +48,10 @@ const Contact = () => {
       {/* Header */}
       <div className="text-center mb-12">
         <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">
-          Biz bilan bog'laning
+          {t("contactTitle")}
         </h1>
         <p className="text-gray-500 max-w-xl mx-auto">
-          Savollaringiz bormi? Biz sizga yordam berishga doimo tayyormiz.
+          {t("contactDesc")}
         </p>
         <div className="flex items-center justify-center gap-2 mt-4">
           <div className="h-0.5 w-12 bg-gradient-to-r from-transparent to-cyan-400 rounded" />
@@ -61,7 +63,7 @@ const Contact = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* Contact Info */}
         <div>
-          <h2 className="text-xl font-bold text-gray-800 mb-6">Aloqa ma'lumotlari</h2>
+          <h2 className="text-xl font-bold text-gray-800 mb-6">{t("contactInfoTitle")}</h2>
           <div className="space-y-4">
             {contactInfo.map((item, i) => (
               <div key={i} className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl">
@@ -87,11 +89,11 @@ const Contact = () => {
 
         {/* Form */}
         <div>
-          <h2 className="text-xl font-bold text-gray-800 mb-6">Xabar yuborish</h2>
+          <h2 className="text-xl font-bold text-gray-800 mb-6">{t("sendMessage")}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <TextField
               fullWidth
-              label="Ismingiz"
+              label={t("nameLabel")}
               name="name"
               value={form.name}
               onChange={handleChange}
@@ -108,7 +110,7 @@ const Contact = () => {
             />
             <TextField
               fullWidth
-              label="Email manzilingiz"
+              label={t("emailLabel")}
               name="email"
               type="email"
               value={form.email}
@@ -126,7 +128,7 @@ const Contact = () => {
             />
             <TextField
               fullWidth
-              label="Xabaringiz"
+              label={t("messageLabel")}
               name="message"
               value={form.message}
               onChange={handleChange}
@@ -163,7 +165,7 @@ const Contact = () => {
                 transition: "all 0.2s",
               }}
             >
-              Xabar yuborish ✉️
+              {t("sendButton")}
             </Button>
           </form>
         </div>
@@ -181,7 +183,7 @@ const Contact = () => {
           onClose={() => setSubmitted(false)}
           sx={{ borderRadius: 2, fontWeight: 600 }}
         >
-          Xabaringiz muvaffaqiyatli yuborildi! 🎉
+          {t("successMsg")}
         </Alert>
       </Snackbar>
     </main>
