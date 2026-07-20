@@ -1,44 +1,64 @@
-const BASE_URL = "https://6a57834b914a025dcff31e1c.mockapi.io/api/v1";
+import { products as initialProducts } from "../data/products";
+
+// LocalStorage orqali ma'lumotlarni boshqarish
+const getLocalProducts = () => {
+  const data = localStorage.getItem("mahsulotlar");
+  if (!data) {
+    localStorage.setItem("mahsulotlar", JSON.stringify(initialProducts));
+    return initialProducts;
+  }
+  try {
+    return JSON.parse(data);
+  } catch (e) {
+    localStorage.setItem("mahsulotlar", JSON.stringify(initialProducts));
+    return initialProducts;
+  }
+};
+
+const saveLocalProducts = (products) => {
+  localStorage.setItem("mahsulotlar", JSON.stringify(products));
+};
+
+// Sun'iy kechikish (API kabi ishlashini simulyatsiya qilish uchun)
+const delay = (ms = 300) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // ─── GET ──────────────────────────────────────────────
 // Barcha mahsulotlarni olish
 export const getProducts = async () => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar`);
-  if (!res.ok) throw new Error("Mahsulotlarni yuklashda xatolik");
-  return res.json();
+  await delay();
+  return getLocalProducts();
 };
 
 // Kategoriya bo'yicha mahsulotlarni olish
 export const getProductsByCategory = async (category) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar`);
-  if (!res.ok) throw new Error("Mahsulotlarni yuklashda xatolik");
-  const data = await res.json();
+  await delay();
+  const data = getLocalProducts();
   if (!category || category === "All") return data;
-  return data.filter((p) => p.category === category.toLowerCase());
+  return data.filter((p) => p.category?.toLowerCase() === category.toLowerCase());
 };
 
 // ID bo'yicha bitta mahsulot olish
 export const getProductById = async (id) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar/${id}`);
-  if (!res.ok) throw new Error("Mahsulot topilmadi");
-  return res.json();
+  await delay();
+  const data = getLocalProducts();
+  const product = data.find((p) => String(p.id) === String(id));
+  if (!product) throw new Error("Mahsulot topilmadi");
+  return product;
 };
 
-// Kategoriyalar ro'yxatini API dan dinamik olish
+// Kategoriyalar ro'yxatini dinamik olish
 export const getCategories = async () => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar`);
-  if (!res.ok) throw new Error("Kategoriyalarni yuklashda xatolik");
-  const data = await res.json();
-  const cats = [...new Set(data.map((p) => p.category))];
+  await delay();
+  const data = getLocalProducts();
+  const cats = [...new Set(data.map((p) => p.category).filter(Boolean))];
   const formatted = cats.map((c) => c.charAt(0).toUpperCase() + c.slice(1));
   return ["All", ...formatted];
 };
 
 // Qidiruv
 export const searchProducts = async (query) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar`);
-  if (!res.ok) throw new Error("Qidiruvda xatolik");
-  const data = await res.json();
+  await delay();
+  const data = getLocalProducts();
   if (!query || !query.trim()) return data;
   return data.filter((p) =>
     p.name.toLowerCase().includes(query.toLowerCase())
@@ -48,33 +68,53 @@ export const searchProducts = async (query) => {
 // ─── POST ─────────────────────────────────────────────
 // Yangi mahsulot qo'shish
 export const createProduct = async (productData) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(productData),
-  });
-  if (!res.ok) throw new Error("Mahsulot qo'shishda xatolik");
-  return res.json();
+  await delay();
+  const data = getLocalProducts();
+  
+  // Yangi ID yaratish
+  const maxId = data.reduce((max, p) => (Number(p.id) > max ? Number(p.id) : max), 0);
+  const newProduct = {
+    ...productData,
+    id: String(maxId + 1),
+    price: Number(productData.price),
+    originalPrice: Number(productData.originalPrice || productData.price),
+    discount: Number(productData.discount || 0),
+    rating: Number(productData.rating || 4),
+  };
+  
+  data.push(newProduct);
+  saveLocalProducts(data);
+  return newProduct;
 };
 
 // ─── PUT ──────────────────────────────────────────────
 // Mahsulotni tahrirlash
 export const updateProduct = async (id, productData) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(productData),
-  });
-  if (!res.ok) throw new Error("Mahsulotni yangilashda xatolik");
-  return res.json();
+  await delay();
+  const data = getLocalProducts();
+  const index = data.findIndex((p) => String(p.id) === String(id));
+  if (index === -1) throw new Error("Mahsulotni yangilashda xatolik: topilmadi");
+  
+  const updatedProduct = {
+    ...data[index],
+    ...productData,
+    price: Number(productData.price),
+    originalPrice: Number(productData.originalPrice || productData.price),
+    discount: Number(productData.discount || 0),
+    rating: Number(productData.rating || 4),
+  };
+  
+  data[index] = updatedProduct;
+  saveLocalProducts(data);
+  return updatedProduct;
 };
 
 // ─── DELETE ───────────────────────────────────────────
 // Mahsulotni o'chirish
 export const deleteProduct = async (id) => {
-  const res = await fetch(`${BASE_URL}/Mahsulotlar/${id}`, {
-    method: "DELETE",
-  });
-  if (!res.ok) throw new Error("Mahsulotni o'chirishda xatolik");
-  return res.json();
+  await delay();
+  const data = getLocalProducts();
+  const filtered = data.filter((p) => String(p.id) !== String(id));
+  saveLocalProducts(filtered);
+  return { success: true, id };
 };
